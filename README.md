@@ -1,6 +1,6 @@
 # day_x_day
 
-Password-free copy of day_by_datum. Anyone with the URL can view and edit the dashboard.
+Multi-user copy of day_by_datum. Anyone can create an account with an email and password. Accounts, sessions and each user's data live in a private Vercel Blob store (passwords hashed with scrypt). Checkpoint emails go to each user's own email.
 
 Three daily checkpoints, check-in emails with Done/Missed buttons, and one record that Claude reads to hold you to it.
 
@@ -12,7 +12,7 @@ Three daily checkpoints, check-in emails with Done/Missed buttons, and one recor
 - **One-time items**: goals and deadlines on a specific date. They show by name on the calendar.
 - **Checkpoint emails**: GitHub Actions pings `/api/cron` every 30 minutes. The app sends each checkpoint's email once per day, only if something is still open.
 - **Email buttons** open a confirm page. Nothing is written until you tap, because mail scanners prefetch links. Missed requires a reason.
-- **Claude reads** `GET /api/state?token=READ_TOKEN` (read-only).
+- **Claude reads** `GET /api/state?token=<your read token>` (read-only). Each account has its own; the dashboard's view-only link contains it.
 
 One npm dependency (@vercel/blob). Storage is a private Vercel Blob store, and email is Resend over REST.
 

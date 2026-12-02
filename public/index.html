@@ -655,14 +655,19 @@ function renderError(canRetry){
   app.innerHTML='<div class="login"><h1>Day by Datum</h1><div class="card"><p class="error-line">'+esc(loadErr)+'</p>'+
     (canRetry?'<button class="btn b-primary btn-wide" data-retry>Try again</button>':'')+'</div></div>';
 }
-function renderLogin(msg){
-  app.innerHTML='<div class="login"><h1>Day by Datum</h1><p class="muted">Sign in to check in.</p>'+
-    '<form id="login"><input type="password" name="password" autocomplete="current-password" placeholder="Password" required aria-label="Password">'+
-    (msg?'<p class="error-line">'+esc(msg)+'</p>':'')+'<button class="btn b-primary" type="submit">Sign in</button></form></div>';
+function renderLogin(msg,mode){
+  mode=mode||'login';var su=mode==='signup';
+  app.innerHTML='<div class="login"><h1>Day by Datum</h1><p class="muted">'+(su?'Create an account to start.':'Sign in to check in.')+'</p>'+
+    '<form id="login"><input type="email" name="email" autocomplete="email" placeholder="Email" required aria-label="Email">'+
+    '<input type="password" name="password" autocomplete="'+(su?'new-password':'current-password')+'" placeholder="Password'+(su?' (8+ characters)':'')+'" required minlength="'+(su?8:1)+'" aria-label="Password">'+
+    (msg?'<p class="error-line">'+esc(msg)+'</p>':'')+'<button class="btn b-primary" type="submit">'+(su?'Create account':'Sign in')+'</button></form>'+
+    '<p class="muted" style="margin-top:14px">'+(su?'Have an account? ':'New here? ')+'<a href="#" id="login-mode">'+(su?'Sign in':'Create an account')+'</a></p></div>';
+  document.getElementById('login-mode').addEventListener('click',function(ev){ev.preventDefault();renderLogin('',su?'login':'signup');});
   document.getElementById('login').addEventListener('submit',function(ev){
     ev.preventDefault();
-    api('POST','/api/login',{password:ev.target.password.value}).then(function(r){
-      if(r.ok)load();else renderLogin(r.data&&r.data.error||'Sign-in failed.');
+    var f=ev.target;
+    api('POST','/api/login',{email:f.email.value,password:f.password.value,mode:mode}).then(function(r){
+      if(r.ok){state=null;onb=null;load();}else renderLogin(r.data&&r.data.error||'Sign-in failed.',mode);
     });
   });
 }
@@ -1413,7 +1418,7 @@ function render(){
     '<div class="search-results" id="search-results" hidden></div></div>'+
     '<nav class="nav">'+nav.map(function(x){return '<button class="nav-btn" data-tab="'+x[0]+'"'+(tab===x[0]?' aria-current="page"':'')+' title="'+x[1]+'">'+x[2]+'<span class="label">'+x[1]+'</span></button>';}).join('')+'</nav>'+
     '<div class="side-foot"><button class="nav-btn" data-help title="Help">'+I.help+'<span class="label">Help</span></button>'+
-    '</div></aside>';
+    (readOnly?'':'<button class="nav-btn" data-logout title="Sign out">'+I.out+'<span class="label">Sign out</span></button>')+'</div></aside>';
   var top='<header class="topbar"><div class="tb-left"><button class="icon-btn menu-btn" data-opennav aria-label="Open menu">'+I.menu+'</button>'+
     '<div><h1 class="page-title">'+TITLES[tab]+'</h1><p class="page-sub">'+fmtDate(k,true)+'</p></div></div>'+
     '<div class="controls">'+syncHTML()+
@@ -1516,7 +1521,7 @@ app.addEventListener('click',function(ev){
       toolMsg=r.ok?'Sent. Check your inbox for the '+SLOT_NAME[slot].toLowerCase()+' email.':'Send failed: '+(r.data&&r.data.error||r.status);render();});
     return;
   }
-  if(t.hasAttribute('data-logout')){api('DELETE','/api/login').then(function(){state=null;renderLogin('');});return;}
+  if(t.hasAttribute('data-logout')){api('DELETE','/api/login').then(function(){state=null;onb=null;renderLogin('');});return;}
   if(t.hasAttribute('data-add')){editErr='';editing=newItem(t.dataset.add==='event'?'event':'commitment',k);render();return;}
   if(t.dataset.kind){readForm();var keep={title:editing.title};editing=newItem(t.dataset.kind,k);editing.title=keep.title;render();return;}
   if(t.hasAttribute('data-usesug')){readForm();editing.priority=suggestPrio(editing.q).p;editing.priorityManual=false;render();return;}

@@ -1,5 +1,6 @@
 import { verify } from '../lib/sign.js';
 import { getState, markEntry } from '../lib/store.js';
+import { getUserByEmail } from '../lib/users.js';
 import { page, esc } from '../lib/page.js';
 import { localNow, fmtDate, unitTitle } from '../lib/time.js';
 
@@ -16,7 +17,9 @@ export default async function handler(req, res) {
       <p class="muted">Email buttons work for 3 days. Mark it in the dashboard instead.</p><a class="btn plain" href="/">Open the dashboard</a>`));
   }
   try {
-    const state = await getState();
+    const user = tok.u ? await getUserByEmail(tok.u) : null;
+    if (!user) return res.status(400).send(page('Link expired', `<h1>This link no longer works</h1><p class="muted">Mark it in the dashboard instead.</p><a class="btn plain" href="/">Open the dashboard</a>`));
+    const state = await getState(user.id);
     const title = unitTitle(state, tok.i);
     const existing = (state.log[tok.d] || {})[tok.i];
     const needsWhy = tok.s === 'missed' || tok.s === 'bypassed';
@@ -25,7 +28,7 @@ export default async function handler(req, res) {
       const why = String(req.body?.why || '').trim();
       if (needsWhy && !why) return res.status(400).send(form(t, title, tok, existing, 'Give a reason. That is the deal.'));
       const now = localNow(state.settings.tz);
-      await markEntry(tok.d, tok.i, needsWhy ? { s: tok.s, why, at: now.hhmm, via: 'email' } : { s: 'done', at: now.hhmm, via: 'email' });
+      await markEntry(user.id, tok.d, tok.i, needsWhy ? { s: tok.s, why, at: now.hhmm, via: 'email' } : { s: 'done', at: now.hhmm, via: 'email' });
       return res.send(page('Logged', `<h1>${{ missed: 'Miss logged', bypassed: 'Bypass logged', done: 'Logged as done' }[tok.s]}</h1>
         <p><b>${esc(title)}</b><br><span class="muted">${fmtDate(tok.d)}</span></p>
         ${needsWhy ? `<div class="card">${esc(why)}</div>` : ''}
