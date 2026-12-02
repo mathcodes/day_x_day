@@ -4,5 +4,6 @@
   "private": true,
   "type": "module",
   "description": "Three daily checkpoints, email check-ins, and a record Claude can read.",
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=20" },
+  "dependencies": { "@vercel/blob": "^2.9.0" }
 }

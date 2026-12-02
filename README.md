@@ -14,7 +14,7 @@ Three daily checkpoints, check-in emails with Done/Missed buttons, and one recor
 - **Email buttons** open a confirm page. Nothing is written until you tap, because mail scanners prefetch links. Missed requires a reason.
 - **Claude reads** `GET /api/state?token=READ_TOKEN` (read-only).
 
-No npm dependencies. Storage is Upstash Redis over REST, and email is Resend over REST.
+One npm dependency (@vercel/blob). Storage is a private Vercel Blob store, and email is Resend over REST.
 
 ## New users
 
@@ -24,7 +24,7 @@ A fresh install opens on onboarding: pick one of eight templates (College studen
 
 1. **Push this repo** to `mathcodes/day_x_day`.
 2. **Link it on Vercel** under Jon's Vercel Team. Framework preset: Other.
-3. **Add storage**: in the project, open Storage, then Marketplace, and add **Upstash Redis** (free tier). It sets its own env vars.
+3. **Add storage**: in the project, open Storage, create a **Blob** store with **Private** access, and connect it. It sets BLOB_READ_WRITE_TOKEN.
 4. **Add env vars** (Settings, then Environment Variables, Production). See `.env.example`.
    - `RESEND_API_KEY`: sending-access key
    - `TO_EMAIL`: your Resend signup email
